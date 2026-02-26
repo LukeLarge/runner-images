@@ -5,13 +5,23 @@ on:
     types: [create-github-release]
 
 
+permissions:
+  contents: read
+
 jobs:
   Create_GitHub_release:
+    permissions:
+      contents: write  # for ncipollo/release-action to create a release
     runs-on: ubuntu-latest
 
     steps:
+    - name: Harden the runner (Audit all outbound calls)
+      uses: step-security/harden-runner@a90bcbc6539c36a85cdfeb73f7e2f433735f215b # v2.15.0
+      with:
+        egress-policy: audit
+
     - name: Create release for ${{ github.event.client_payload.ReleaseBranchName }}
-      uses: ncipollo/release-action@440c8c1cb0ed28b9f43e4d1d670870f059653174 #v1.16.0
+      uses: step-security/release-action@03a57407052f15d1537fd5469a6fbbc536aba326 # v1.20.0
       with:
         tag: ${{ github.event.client_payload.ReleaseBranchName }}
         name: ${{ github.event.client_payload.ReleaseTitle }}
